@@ -1,0 +1,61 @@
+Meteorology: Mizoram_Met
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:14:59
+     Version: 4.13
+     Unit System: Metric
+     Set Missing Data to Default: Yes
+     Precipitation Method: Specified Average
+     Air Temperature Method: None
+     Atmospheric Pressure Method: None
+     Dew Point Method: None
+     Wind Speed Method: None
+     Shortwave Radiation Method: None
+     Longwave Radiation Method: None
+     Snowmelt Method: None
+     Evapotranspiration Method: Monthly Evaporation
+     Use Basin Model: Mizoram_Catchment
+End:
+
+Precip Method Parameters: Specified Average
+     Last Modified Date: 30 November 2026
+     Last Modified Time: 15:38:51
+     Allow Depth Override: No
+End:
+
+Evapotranspiration Method Parameters: Monthly Evaporation
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:14:59
+End:
+
+Subbasin: Mizoram_Subbasin
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:18:10
+     Gage: IMD_Rain
+
+     Begin Et: Monthly Evaporation
+     Pan Evaporation: 65
+     Pan Evaporation: 80
+     Pan Evaporation: 125
+     Pan Evaporation: 150
+     Pan Evaporation: 145
+     Pan Evaporation: 115
+     Pan Evaporation: 105
+     Pan Evaporation: 105
+     Pan Evaporation: 100
+     Pan Evaporation: 95
+     Pan Evaporation: 75
+     Pan Evaporation: 60
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     Evapotranspiration Coefficient: 1
+     End Et:
+End:

@@ -1,0 +1,21 @@
+Gage Manager: 
+     Gage Manager: 
+     Version: 4.13
+     Filepath Separator: \
+End: 
+
+Gage: IMD_Rain
+     Gage: IMD_Rain
+     Gage Type: Precipitation
+     Last Modified Date: 30 November 2026
+     Last Modified Time: 15:38:57
+     Reference Height Units: Meters
+     Reference Height: 9.9999
+     Data Source Type: Manual Entry
+     Filename: Mizoram_Basin.dss
+     Pathname: //IMD_Rain/PRECIP-INC//1DAY/GAGE/
+     Variant: Variant-1
+       Start Time: 1 January 2005, 00:00
+       End Time: 31 December 2025, 00:00
+     End Variant: Variant-1
+End: 

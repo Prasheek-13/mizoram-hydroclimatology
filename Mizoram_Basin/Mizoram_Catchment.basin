@@ -1,0 +1,108 @@
+Basin: Mizoram_Catchment
+     Last Modified Date: 30 November 2026
+     Last Modified Time: 15:25:17
+     Version: 4.13
+     Filepath Separator: \
+     Unit System: Metric
+     Missing Flow To Zero: No
+     Enable Flow Ratio: No
+     Compute Local Flow At Junctions: No
+     Unregulated Output Required: No
+
+     Enable Sediment Routing: No
+End:
+
+Subbasin: Mizoram_Subbasin
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:13:10
+     Canvas X: 2100.9771986970686
+     Canvas Y: 475.57003257328984
+     From Canvas X: 2100.9771986970686
+     From Canvas Y: 475.57003257328984
+     Area: 1489.38
+
+     Discretization: None
+     File: Mizoram_Catchment.sqlite
+
+     Canopy: Simple
+     Allow Simultaneous Precip Et: Yes
+     Plant Uptake Method: None
+     Initial Canopy Storage Percent: 0
+     Canopy Storage Capacity: 15
+     Crop Coefficient: 0.757
+     End Canopy:
+
+     Surface: Simple
+     Initial Surface Storage Percent: 0
+     Surface Storage Capacity: 35
+     Surface Albedo: 0.20
+     End Surface:
+
+     LossRate: Soil Moisture Account
+     Percent Impervious Area: 0.0
+     Initial Soil Storage Percent: 50
+     Initial Gw1 Storage Percent: 50
+     Initial Gw2 Storage Percent: 50
+     Soil Maximum Infiltration: 10.41
+     Soil Storage Capacity: 249.6
+     Soil Tension Capacity: 235.7
+     Soil Maximum Percolation: 1.86
+     Groundwater 1 Storage Capacity: 150
+     Groundwater 1 Routing Coefficient: 155.6
+     Groundwater 1 Maximum Percolation: 1.42
+     Groundwater 2 Storage Capacity: 300
+     Groundwater 2 Routing Coefficient: 420.0
+     Groundwater 2 Maximum Percolation: 1.28
+
+     Transform: SCS
+     Lag: 1254.5
+     Unitgraph Type: STANDARD
+
+     Baseflow: Linear Reservoir
+     Groundwater Layer: 1
+     GW-1 Baseflow Fraction: 0.5
+     GW-1 Number Reservoirs: 1
+     GW-1 Routing Coefficient: 155.6
+     GW-1 Initial Baseflow: 5
+     Groundwater Layer: 2
+     GW-2 Baseflow Fraction: 0.5
+     GW-2 Number Reservoirs: 1
+     GW-2 Routing Coefficient: 420.0
+     GW-2 Initial Baseflow: 5
+End:
+
+Basin Layer Properties:
+     Element Layer:
+          Name: Icons
+          Layer shown: Yes
+     End Layer:
+End:
+
+Basin Spatial Properties:
+End:
+
+Basin Schematic Properties:
+     Last View N: 500.57003257328984
+     Last View S: 450.57003257328984
+     Last View W: 2075.9771986970686
+     Last View E: 2125.9771986970686
+     Maximum View N: 500.57003257328984
+     Maximum View S: 450.57003257328984
+     Maximum View W: 2075.9771986970686
+     Maximum View E: 2125.9771986970686
+     Extent Method: Manual
+     Buffer: 0
+     Draw Icons: Yes
+     Draw Icon Labels: Name
+     Draw Map Objects: No
+     Draw Gridlines: No
+     Draw Flow Direction: No
+     Draw HillShade Layer: Yes
+     Draw Elevation Layer: Yes
+     Elevation Layer Color Palette: Gray Scale
+     Ignore Elevation Color Ramp Scale: No
+     Use Interpolated Color Ramp for Elevation Layer: Yes
+     Color Ramp Opacity Level for Elevation Layer: 33.0
+     Fix Element Locations: No
+     Fix Hydrologic Order: No
+End:

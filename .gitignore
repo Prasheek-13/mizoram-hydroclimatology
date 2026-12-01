@@ -10,3 +10,10 @@
 dem_tiles/
 venv/
 __pycache__/
+
+Step-by-Step River Basin Project Guide*
+Mizoram_Basin/*.dss
+Mizoram_Basin/*.sqlite
+Mizoram_Basin/*.csv
+Mizoram_Basin/*.script
+Mizoram_Basin/*.log

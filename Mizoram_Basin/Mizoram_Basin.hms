@@ -1,0 +1,27 @@
+Project: Mizoram_Basin
+     Description: 
+     Version: 4.13
+     Filepath Separator: \
+     DSS File Name: Mizoram_Basin.dss
+     Time Zone ID: Asia/Calcutta
+End:
+
+Precipitation: Mizoram_Met
+     Filename: Mizoram_Met.met
+     Description: 
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:18:10
+End:
+
+Basin: Mizoram_Catchment
+     Filename: Mizoram_Catchment.basin
+     Description: 
+     Last Modified Date: 1 December 2026
+     Last Modified Time: 14:13:10
+End:
+
+Control: Control_2024
+     FileName: Control_2024.control
+     Description: 
+End:
+

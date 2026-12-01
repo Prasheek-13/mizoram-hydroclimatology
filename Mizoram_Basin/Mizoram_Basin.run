@@ -1,0 +1,17 @@
+Run: Run_2024
+     Default Description: Yes
+     Log File: Run_2024.log
+     DSS File: Run_2024.dss
+     Is Save Spatial Results: No
+     Last Modified Date: 30 November 2026
+     Last Modified Time: 15:44:00
+     Last Execution Date: 1 December 2026
+     Last Execution Time: 16:07:58
+     Basin: Mizoram_Catchment
+     Precip: Mizoram_Met
+     Control: Control_2024
+     Time-Series Output: Save All
+     Time Series Results Manager Start:
+     Time Series Results Manager End:
+End:
+
