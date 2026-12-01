@@ -1,0 +1,302 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{siunitx}
+\usepackage{natbib}
+\usepackage{setspace}
+\onehalfspacing
+
+\title{\textbf{Century-Scale Hydroclimatic Reconstruction, Extreme Value Analysis, and Post-2020 Observation Regime-Shift Audit of the Tuichang River Basin, Mizoram Using Automated HEC-HMS Modeling}}
+
+\author{
+Prasheek Patle, Himanshikha \\
+\small Department of Civil Engineering, Indian Institute of Technology Madras, Chennai 600036, India
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Long-term hydrological assessment in the mountainous Indo-Burma ranges of Northeast India is constrained by sparse gauging networks and non-stationary hydrometric records. This study presents a fully automated, end-to-end geospatial and hydrological modeling framework for the Tuichang River basin ($1,489.38~\text{km}^2$) in Mizoram, India, integrating $0.25^\circ \times 0.25^\circ$ India Meteorological Department (IMD) gridded daily precipitation (1901--2025) with Central Water Commission (CWC) discharge observations (2005--2025) in HEC-HMS 4.13. Spatial catchment delineation, non-stationary Generalized Extreme Value (GEV) precipitation modeling, and Curve Number (CN) sensitivity diagnostics were coupled with the two-stage parameter-transfer methodology of Chu and Steinman (2009). Stage~1 event-scale calibration across monsoon storms yielded a composite $\text{CN} = 50.31$, SCS Unit Hydrograph lag time $t_L = 1254.5~\text{min}$, and baseflow recession factor $k = 0.923$. These event parameters initialized a Stage~2 continuous Soil Moisture Accounting (SMA) and two-layer Linear Reservoir model, achieving water-balance closure ($\text{PBIAS} = -3.1\%$, monthly modeling efficiency $\text{EF} = 0.671$) over the 2006--2011 calibration period with a calibrated soil storage capacity ($249.6~\text{mm}$) matching the Stage~1 potential retention ($S = 250.9~\text{mm}$). Reconstructing daily discharge from 1903 to 2025 revealed statistically significant century-scale drying in both annual precipitation ($-43.69~\text{mm/decade}$, $p = 0.0004$) and simulated runoff yield ($-34.83~\text{mm/decade}$, $p = 0.0005$), whereas annual maximum flood peaks exhibited no significant decline ($p = 0.2649$). Furthermore, comparing physically simulated runoff against CWC observations exposed a severe post-2020 hydrometric anomaly: while rainfall-driven runoff declined by $45.8\%$ between 2006--2019 and 2020--2025, observed discharge dropped by $84.4\%$ ($\text{bias} = +190.2\%$), confirming a non-climatic rating-curve or gauge-datum shift after 2019.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Hydroclimatology; HEC-HMS; Soil Moisture Accounting (SMA); Curve Number; Generalized Extreme Value (GEV); Parameter Transfer; Mizoram
+
+% ==============================================================================
+\section{Introduction}
+% ==============================================================================
+The Eastern Himalayan foothills and Indo-Burma hill ranges of Mizoram experience intense southwest monsoon precipitation, steep topographic gradients, and rapid hillslope runoff generation. Quantifying long-term water availability and flood risk in this region requires physically consistent rainfall--runoff models capable of bridging short, discontinuous streamflow records with century-scale gridded precipitation archives. However, direct calibration of multi-parameter continuous hydrological models often suffers from equifinality unless constrained by event-scale storm physics \citep{chu2009event}.
+
+In this study, we automate geospatial basin extraction, century-scale hydroclimatic extreme-value diagnostics, and the two-stage event and continuous modeling framework of \citet{chu2009event} within HEC-HMS 4.13 using Python and Jython headless execution to:
+\begin{enumerate}
+    \item Delineate the Tuichang catchment in Mizoram, extract area-weighted IMD gridded precipitation (1901--2025), and quantify century-scale rainfall trends and Generalized Extreme Value (GEV) return levels;
+    \item Audit 21 years (2005--2025) of CWC daily streamflow observations and conduct Curve Number sensitivity diagnostics;
+    \item Calibrate event-scale SCS-CN parameters (Stage~1), transfer soil retention and groundwater recession characteristics to a continuous Soil Moisture Accounting (SMA) model (Stage~2), and reconstruct 123 years (1903--2025) of daily catchment runoff (Stage~3).
+\end{enumerate}
+
+% ==============================================================================
+\section{Study Area, Geospatial Processing, and Datasets}
+% ==============================================================================
+\subsection{Catchment Delineation and Spatial Rainfall Extraction}
+The study domain encompasses the Tuichang River basin in Mizoram, Northeast India, draining to the CWC Tuichang gauging station (\texttt{001-neid2}) located at $23.0344^\circ\text{N}$, $92.9653^\circ\text{E}$ (UTM Zone 46N, EPSG:32646). Digital Elevation Model (DEM) pit-filling, D8 flow direction, and flow accumulation processing delineated a contributing drainage area of $1,489.38~\text{km}^2$ characterized by steep, densely forested ridge-and-valley terrain (Figures~\ref{fig:dem}--\ref{fig:grid}).
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_1.png}
+        \caption{Delineated Tuichang River watershed boundary ($1,489.38~\text{km}^2$) and outlet location in Mizoram.}
+        \label{fig:dem}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_2.png}
+        \caption{Topographic elevation distribution and drainage network extraction (EPSG:32646).}
+        \label{fig:topo}
+    \end{minipage}
+\end{figure}
+
+Daily gridded precipitation at $0.25^\circ \times 0.25^\circ$ spatial resolution was extracted from the IMD NetCDF archive \citep{pai2014development} and area-weighted across the intersecting grid cells of the $1,489.38~\text{km}^2$ watershed boundary, producing 45,655 continuous daily records from 1 January 1901 to 31 December 2025 (Figures~\ref{fig:grid}--\ref{fig:rain_climo}).
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_3.png}
+        \caption{Intersection of IMD $0.25^\circ \times 0.25^\circ$ precipitation grid cells with the delineated Tuichang watershed.}
+        \label{fig:grid}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_4.png}
+        \caption{Mean annual and seasonal climatology of area-weighted IMD rainfall (1901--2025).}
+        \label{fig:rain_climo}
+    \end{minipage}
+\end{figure}
+
+\subsection{Century-Scale Precipitation Trends and GEV Extreme Analysis}
+Prior to hydrological simulation, the 125-year IMD rainfall series was evaluated for long-term shifts and extreme precipitation return levels using Generalized Extreme Value (GEV) distribution fitting (Figures~\ref{fig:rain_trend}--\ref{fig:gev}). Annual maximum daily rainfall events exhibit heavy-tailed behavior governed by intense southwest monsoon depressions, while decadal totals display a persistent downward trajectory across the 20th and early 21st centuries.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_5.png}
+        \caption{Century-scale annual precipitation anomalies and decadal smoothing across the Tuichang catchment (1901--2025).}
+        \label{fig:rain_trend}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_6.png}
+        \caption{Generalized Extreme Value (GEV) return-level curve for annual maximum daily precipitation.}
+        \label{fig:gev}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{Figure_7.png}
+    \caption{Multi-decadal shift in monsoon rainfall intensity and wet-day frequency distributions across the Tuichang basin.}
+    \label{fig:intensity}
+\end{figure}
+
+\subsection{Observed Streamflow Audit and CN Sensitivity Diagnostics}
+Daily discharge observations at Tuichang (\texttt{001-neid2}) were compiled from India-WRIS for 2005--2025. A pre-calibration data audit comparing annual rainfall against observed runoff revealed a sharp non-climatic regime shift beginning in 2020: mean observed discharge fell from $60.81~\text{m}^3/\text{s}$ (2006--2019) to $9.51~\text{m}^3/\text{s}$ (2020--2025), corresponding to an implausible collapse in annual runoff coefficient from $0.62$ to $0.14$ (Figure~\ref{fig:audit}). Consequently, 2006--2019 was isolated as the physically reliable period for model calibration and verification. Preliminary Curve Number sensitivity runs across $\text{CN} \in [45, 85]$ (Figure~\ref{fig:cnsens}) further confirmed that densely forested Mizoram hillslopes require a low composite $\text{CN}$ ($48\text{--}55$) to prevent systematic runoff volume overprediction.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_8_CN_Sensitivity.png}
+        \caption{Preliminary HEC-HMS Curve Number sensitivity analysis across historical storm events.}
+        \label{fig:cnsens}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Figure_9_Tuichang_Data_Audit.png}
+        \caption{Pre-calibration hydrometric audit of the Tuichang station (2005--2025) highlighting the post-2020 regime shift.}
+        \label{fig:audit}
+    \end{minipage}
+\end{figure}
+
+% ==============================================================================
+\section{Methodology}
+% ==============================================================================
+\subsection{Stage 1: Event-Scale SCS-CN Modeling and Parameter Transfer}
+Following \citet{chu2009event}, four isolated monsoon storm events with high data completeness were selected from the reliable record: two for joint calibration (27 May--10 June 2006 and 30 July--13 August 2008) and two for independent verification (11--25 July 2010 and 7--21 July 2019). Direct runoff depth $Q$ ($\text{mm}$) is computed via the SCS-CN method:
+\begin{equation}
+Q = \frac{(P - I_a)^2}{P - I_a + S}, \quad I_a = 0.2S, \quad S = \frac{25400}{\text{CN}} - 254
+\end{equation}
+where $P$ is storm precipitation ($\text{mm}$), $I_a$ is initial abstraction ($\text{mm}$), and $S$ is potential maximum soil retention ($\text{mm}$). Excess rainfall is transformed using the standard SCS Unit Hydrograph parameterized by basin lag time $t_L$ ($\text{min}$), while baseflow recession follows an exponential decay constant $k$.
+
+Calibrated Stage~1 parameters provide physical initial seeds for Stage~2 continuous modeling:
+\begin{equation}
+S_{\text{soil}} \approx S = \frac{25400}{\text{CN}} - 254, \qquad K_{\text{gw2}} \approx -\frac{24}{\ln(k)}~\text{(hr)}
+\end{equation}
+
+\subsection{Stage 2: Continuous Soil Moisture Accounting (SMA)}
+For multi-year continuous simulation, the subbasin loss, canopy, surface, and baseflow components were configured in HEC-HMS 4.13 using Simple Canopy (with simultaneous precipitation and evapotranspiration enabled), Simple Surface, the 5-layer Soil Moisture Accounting (SMA) algorithm, SCS Unit Hydrograph transform (with $t_L$ fixed from Stage~1), and a two-layer Linear Reservoir baseflow model driven by climatological monthly potential evapotranspiration.
+
+Using 2005 as a 1-year model warm-up, nine continuous parameters---crop coefficient ($K_c$), maximum infiltration rate ($f_{\max}$), soil storage capacity ($S_{\text{soil}}$), tension zone fraction ($f_{\text{tens}}$), soil maximum percolation ($p_{\text{soil}}$), upper groundwater percolation ($p_{\text{gw1}}$), deep groundwater percolation ($p_{\text{gw2}}$), and linear reservoir routing coefficients ($K_{\text{gw1}}, K_{\text{gw2}}$)---were optimized over 2006--2011 via Nelder--Mead simplex search and validated over 2012--2014.
+
+\subsection{Performance Metrics and Trend Detection}
+Model skill was evaluated using Nash--Sutcliffe Modeling Efficiency ($\text{EF}$), Normalized Objective Function ($\text{NOF}$), and Percent Bias ($\text{PBIAS}$):
+\begin{equation}
+\text{EF} = 1 - \frac{\sum_{i=1}^{N}(O_i - S_i)^2}{\sum_{i=1}^{N}(O_i - \bar{O})^2}, \quad
+\text{NOF} = \frac{1}{\bar{O}}\sqrt{\frac{1}{N}\sum_{i=1}^{N}(O_i - S_i)^2}, \quad
+\text{PBIAS} = 100 \times \frac{\sum_{i=1}^{N}(S_i - O_i)}{\sum_{i=1}^{N}O_i}
+\end{equation}
+Long-term trends across 1903--2025 were quantified using the non-parametric Mann--Kendall test ($Z$-statistic and two-sided $p$-value) and Theil--Sen median slope estimator.
+
+% ==============================================================================
+\section{Results and Discussion}
+% ==============================================================================
+\subsection{Stage 1 Event Calibration and Verification}
+Joint optimization across the 2006 and 2008 monsoon storms converged to $\text{CN} = 50.31$, $t_L = 1254.5~\text{min}$ ($20.9~\text{hr}$), and $k = 0.923$ (Table~\ref{tab:stage1} and Figure~\ref{fig:stage1}). The low calibrated $\text{CN}$ reflects high infiltration capacity under dense subtropical forest cover, while the $20.9~\text{hr}$ lag time aligns with the $1,489.38~\text{km}^2$ catchment scale. On the 2006 calibration storm, peak discharge ($400.6~\text{m}^3/\text{s}$) matched observations ($397.3~\text{m}^3/\text{s}$) within $0.8\%$. However, fixed-CN event simulations underpredicted peak flows on multi-peak storms (\texttt{2008}, \texttt{2010}, \texttt{2019}) because single-event models reinitialize soil moisture before each storm rather than tracking cumulative monsoon saturation.
+
+\begin{table}[H]
+\centering
+\caption{Stage 1 event-scale calibration and verification metrics ($\text{CN} = 50.31$, $t_L = 1254.5~\text{min}$, $k = 0.923$).}
+\label{tab:stage1}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Event} & \textbf{Role} & \textbf{Obs Peak ($\text{m}^3/\text{s}$)} & \textbf{Sim Peak ($\text{m}^3/\text{s}$)} & \textbf{Peak Err (\%)} & \textbf{EF} & \textbf{NOF} \\
+\midrule
+Calib 1 (May 2006) & Calibration  & 397.3 & 400.6 & $+0.8$  & $+0.334$ & 0.742 \\
+Calib 2 (Jul 2008) & Calibration  & 401.7 & 231.0 & $-42.5$ & $+0.306$ & 0.794 \\
+Verif 1 (Jul 2010) & Verification & 317.9 & 129.5 & $-59.3$ & $-0.367$ & 0.830 \\
+Verif 2 (Jul 2019) & Verification & 575.1 & 473.8 & $-17.6$ & $-0.540$ & 1.608 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Figure_10_Stage1_Event_Calibration.png}
+    \caption{Observed and simulated daily storm hydrographs for Stage 1 calibration (2006, 2008) and verification (2010, 2019) events.}
+    \label{fig:stage1}
+\end{figure}
+
+\subsection{Stage 2 Continuous SMA Calibration and Validation}
+Initializing Stage~2 from the Stage~1 retention ($S = 250.9~\text{mm}$) and groundwater recession ($K_{\text{gw2}} \approx 300~\text{hr}$) estimates yielded the optimal continuous parameter set in Table~\ref{tab:params}. Notably, the calibrated continuous soil storage capacity ($S_{\text{soil}} = 249.6~\text{mm}$) converged almost identically onto the Stage~1 event retention parameter ($250.9~\text{mm}$), confirming physical consistency across temporal scales.
+
+\begin{table}[H]
+\centering
+\caption{Calibrated Stage 1 event and Stage 2 continuous SMA parameters for the Tuichang River basin.}
+\label{tab:params}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Modeling Stage} & \textbf{Parameter} & \textbf{Calibrated Value} & \textbf{Units} \\
+\midrule
+Stage 1 (Event) & Curve Number ($\text{CN}$) & 50.31 & -- \\
+Stage 1 (Event) & SCS Unit Hydrograph Lag ($t_L$) & 1254.5 & $\text{min}$ \\
+Stage 1 (Event) & Baseflow Recession Factor ($k$) & 0.923 & -- \\
+Parameter Transfer & Potential Maximum Retention ($S$) & 250.9 & $\text{mm}$ \\
+\midrule
+Stage 2 (Continuous SMA) & Crop Coefficient ($K_c$) & 0.757 & -- \\
+Stage 2 (Continuous SMA) & Soil Maximum Infiltration ($f_{\max}$) & 10.41 & $\text{mm/hr}$ \\
+Stage 2 (Continuous SMA) & Soil Storage Capacity ($S_{\text{soil}}$) & 249.6 & $\text{mm}$ \\
+Stage 2 (Continuous SMA) & Soil Tension Capacity ($S_{\text{tens}}$) & 235.7 & $\text{mm}$ \\
+Stage 2 (Continuous SMA) & Soil Maximum Percolation ($p_{\text{soil}}$) & 1.86 & $\text{mm/hr}$ \\
+Stage 2 (Continuous SMA) & GW-1 Maximum Percolation ($p_{\text{gw1}}$) & 1.42 & $\text{mm/hr}$ \\
+Stage 2 (Continuous SMA) & GW-2 Deep Percolation ($p_{\text{gw2}}$) & 1.28 & $\text{mm/hr}$ \\
+Stage 2 (Continuous SMA) & GW-1 Routing Coefficient ($K_{\text{gw1}}$) & 155.6 & $\text{hr}$ \\
+Stage 2 (Continuous SMA) & GW-2 Routing Coefficient ($K_{\text{gw2}}$) & 420.0 & $\text{hr}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over the 2006--2011 calibration period, continuous SMA closed the long-term water balance within $\text{PBIAS} = -3.1\%$ ($49.39~\text{m}^3/\text{s}$ simulated vs. $50.96~\text{m}^3/\text{s}$ observed) and achieved strong monthly hydrograph skill ($\text{EF}_{\text{monthly}} = 0.671$, $\text{NOF}_{\text{monthly}} = 0.793$; Table~\ref{tab:stage2} and Figure~\ref{fig:stage2}). During the 2012--2014 validation period, simulated mean flow ($36.28~\text{m}^3/\text{s}$) captured the interannual drying relative to 2006--2011 with $\text{PBIAS} = -16.6\%$ and $\text{EF}_{\text{monthly}} = 0.302$.
+
+\begin{table}[H]
+\centering
+\caption{Stage 2 continuous SMA performance across calibration (2006--2011) and validation (2012--2014) periods.}
+\label{tab:stage2}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Period} & \textbf{Obs Mean ($\text{m}^3/\text{s}$)} & \textbf{Sim Mean ($\text{m}^3/\text{s}$)} & \textbf{PBIAS (\%)} & \textbf{$\text{EF}_{\text{daily}}$} & \textbf{$\text{NOF}_{\text{daily}}$} & \textbf{$\text{EF}_{\text{monthly}}$} & \textbf{$\text{NOF}_{\text{monthly}}$} \\
+\midrule
+Calibration (2006--2011) & 50.96 & 49.39 & $-3.1$  & $+0.224$ & 1.676 & $+0.671$ & 0.793 \\
+Validation (2012--2014)  & 43.49 & 36.28 & $-16.6$ & $-0.043$ & 1.718 & $+0.302$ & 0.983 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Figure_11_Stage2_Continuous_SMA.png}
+    \caption{Stage 2 continuous SMA simulation results (2006--2014): (a) daily discharge hydrograph, (b) monthly mean discharge, and (c) daily flow duration curve.}
+    \label{fig:stage2}
+\end{figure}
+
+\subsection{Century-Scale Reconstruction (1903--2025) and Post-2020 Regime Audit}
+Executing the calibrated SMA model across the 125-year IMD record (1901--2025, discarding 1901--1902 for spin-up) produced a 123-year physically consistent runoff reconstruction (Table~\ref{tab:trends} and Figure~\ref{fig:century}a). Annual rainfall declined significantly at $-43.69~\text{mm/decade}$ ($Z = -3.572$, $p = 0.0004$), driving a statistically significant reduction in annual runoff depth of $-34.83~\text{mm/decade}$ ($Z = -3.506$, $p = 0.0005$) around a long-term mean of $1,083.33~\text{mm/yr}$ (runoff ratio $\approx 0.48$). Roughly $80\%$ of the century-scale rainfall loss translates directly into reduced water yield. While monsoon (JJAS) runoff decreased at $-18.10~\text{mm/decade}$ ($p = 0.0088$), annual maximum flood peaks ($629.59~\text{m}^3/\text{s}$ mean) showed no statistically significant trend ($Z = -1.115$, $p = 0.2649$), indicating persistent extreme flood hazard despite declining seasonal water availability.
+
+\begin{table}[H]
+\centering
+\caption{Mann--Kendall ($Z$, $p$) and Theil--Sen trend statistics for the Tuichang basin (1903--2025).}
+\label{tab:trends}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Hydroclimatic Variable} & \textbf{1903--2025 Mean} & \textbf{MK $Z$} & \textbf{$p$-value} & \textbf{Sen's Slope (/decade)} \\
+\midrule
+Annual Rainfall ($\text{mm/yr}$) & 2264.53 & $-3.572$ & 0.0004 & $-43.69~\text{mm}$ \\
+Simulated Annual Runoff ($\text{mm/yr}$) & 1083.33 & $-3.506$ & 0.0005 & $-34.83~\text{mm}$ \\
+Simulated JJAS Runoff ($\text{mm/yr}$) & 775.39 & $-2.619$ & 0.0088 & $-18.10~\text{mm}$ \\
+Simulated Annual Max Peak ($\text{m}^3/\text{s}$) & 629.59 & $-1.115$ & 0.2649 & $-8.68~\text{m}^3/\text{s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comparing physical SMA simulations against India-WRIS gauge records across 2006--2025 confirmed the post-2020 observational break (Table~\ref{tab:audit} and Figure~\ref{fig:century}b). Between 2006--2019 and 2020--2025, a $31.0\%$ decrease in annual rainfall ($2,070.9 \rightarrow 1,429.7~\text{mm/yr}$) produced a physically expected $45.8\%$ reduction in simulated mean discharge ($50.92 \rightarrow 27.59~\text{m}^3/\text{s}$). Over the same window, recorded CWC discharge fell by $84.4\%$ ($60.81 \rightarrow 9.51~\text{m}^3/\text{s}$), creating a $+190.2\%$ bias between physical simulation and observations that cannot be explained by watershed hydrology alone.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of physically simulated SMA discharge and India-WRIS observations before and after 2020.}
+\label{tab:audit}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Period} & \textbf{Days} & \textbf{Rain ($\text{mm/yr}$)} & \textbf{Obs Mean ($\text{m}^3/\text{s}$)} & \textbf{Sim Mean ($\text{m}^3/\text{s}$)} & \textbf{Obs Max ($\text{m}^3/\text{s}$)} & \textbf{Bias (\%)} \\
+\midrule
+Reliable Baseline (2006--2019) & 4882 & 2070.9 & 60.81 & 50.92 & 980.5 & $-16.3$ \\
+Post-2020 Anomaly (2020--2025)  & 1868 & 1429.7 &  9.51 & 27.59 & 139.3 & $+190.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Figure_12_Century_Runoff_And_Regime_Audit.png}
+    \caption{Stage 3 outputs: (a) 1903--2025 reconstructed annual runoff depth with Theil--Sen trend, and (b) 2005--2025 monthly discharge audit illustrating the post-2020 divergence between physical SMA simulation and CWC gauge observations.}
+    \label{fig:century}
+\end{figure}
+
+% ==============================================================================
+\section{Conclusions}
+% ==============================================================================
+An automated geospatial and two-stage event-to-continuous HEC-HMS 4.13 workflow successfully bridged short-term streamflow observations with century-scale gridded rainfall for the Tuichang River basin in Mizoram. Event-scale SCS-CN retention ($S = 250.9~\text{mm}$) transferred seamlessly into continuous SMA soil storage ($S_{\text{soil}} = 249.6~\text{mm}$), closing the multi-year water balance within $-3.1\%$. The 1903--2025 reconstruction demonstrates significant long-term declines in regional rainfall and annual water yield ($-34.83~\text{mm/decade}$) without a corresponding reduction in annual peak flood discharges, while quantitatively isolating a post-2020 hydrometric anomaly in the Tuichang gauge record that must be accounted for in regional water resources planning.
+
+\begin{thebibliography}{9}
+\bibitem[Chu and Steinman(2009)]{chu2009event}
+Chu, X., and Steinman, A. (2009).
+\newblock Event and continuous hydrologic modeling with HEC-HMS.
+\newblock \emph{Journal of Irrigation and Drainage Engineering}, 135(1), 119--124.
+
+\bibitem[Pai et al.(2014)]{pai2014development}
+Pai, D.~S., Sridhar, L., Rajeevan, M., Sreejith, O.~P., Satbhai, N.~S., and Mukhopadhyay, B. (2014).
+\newblock Development of a new high spatial resolution ($0.25^\circ \times 0.25^\circ$) long period (1901--2010) daily gridded rainfall data set over India and its comparison with existing data sets over the region.
+\newblock \emph{Mausam}, 65(1), 1--18.
+\end{thebibliography}
+
+\end{document}
